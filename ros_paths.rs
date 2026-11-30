@@ -70,11 +70,10 @@ fn include_dirs(prefixes: &[PathBuf]) -> Vec<PathBuf> {
         }
     }
 
-    for p in [
-        "/usr/include/eigen3",
-        "/usr/local/include/eigen3",
-        "/usr/include",
-    ] {
+    // Not /usr/include: every compiler already searches its own system
+    // directory last, and naming the host's with -I puts its glibc headers
+    // ahead of a conda, pixi or cross sysroot's (bits/timesize.h not found).
+    for p in ["/usr/include/eigen3", "/usr/local/include/eigen3"] {
         if std::path::Path::new(p).exists() {
             dirs.push(PathBuf::from(p));
         }
